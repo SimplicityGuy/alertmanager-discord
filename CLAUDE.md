@@ -421,7 +421,7 @@ The Dockerfile uses multi-stage build with build arguments:
    - Scratch image for minimal attack surface
    - Only compiled binary, certs, and passwd file
    - OCI image labels with build metadata
-   - Runs as non-root user `notifier`
+   - Runs as non-root user `notifier` (numeric `USER 1000:1000`)
 
 **Image features:**
 
