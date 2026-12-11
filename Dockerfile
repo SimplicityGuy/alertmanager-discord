@@ -29,7 +29,8 @@ RUN apk update --quiet && \
         ca-certificates \
         git && \
     rm -rf /var/cache/apk/* && \
-    adduser -D -g '' notifier
+    addgroup -g 1000 notifier && \
+    adduser -D -g '' -u 1000 -G notifier notifier
 
 COPY . $GOPATH/src/alertmanager-discord/
 WORKDIR $GOPATH/src/alertmanager-discord/
@@ -70,6 +71,8 @@ EXPOSE 9094
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD ["/go/bin/alertmanager-discord", "-healthcheck"]
 
-USER notifier
+# Numeric uid:gid (the notifier user created in the builder stage) so it
+# resolves without relying on /etc/passwd lookups (hadolint DL3066).
+USER 1000:1000
 
 ENTRYPOINT ["/go/bin/alertmanager-discord"]
