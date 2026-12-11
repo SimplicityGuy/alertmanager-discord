@@ -143,8 +143,10 @@ jobs:
         run: |
           echo "🔍 Checking for non-root user..."
           user=$(docker inspect ${{ env.IMAGE_NAME }}:test | jq -r '.[0].Config.User')
-          if [ "$user" != "notifier" ]; then
-            echo "❌ Container should run as 'notifier' user, found: $user"
+          # USER is the numeric notifier uid:gid (1000:1000, hadolint DL3066); any
+          # empty, root or uid-0 user fails.
+          if [ -z "$user" ] || [ "${user%%:*}" = "root" ] || [ "${user%%:*}" = "0" ]; then
+            echo "❌ Container should run as a non-root user, found: '${user}'"
             exit 1
           fi
           echo "✅ Container runs as non-root user: $user"
